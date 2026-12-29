@@ -115,6 +115,39 @@ describe("box.flatten", () => {
 		expect(flat.count).toBe(3);
 		expect(flat.double).toBe(6);
 	});
+
+	test("marks flattened box properties as enumerable for spread, Object.keys, and JSON.stringify", () => {
+		const count = box(1);
+		const double = box.with(() => count.current * 2);
+		const flat = box.flatten({ count, double, label: "items" });
+
+		expect(Object.keys(flat)).toEqual(["count", "double", "label"]);
+		expect({ ...flat }).toEqual({ count: 1, double: 2, label: "items" });
+		expect(JSON.stringify(flat)).toBe(JSON.stringify({ count: 1, double: 2, label: "items" }));
+
+		count.current = 5;
+		expect({ ...flat }).toEqual({ count: 5, double: 10, label: "items" });
+		expect(Object.entries(flat)).toEqual([
+			["count", 5],
+			["double", 10],
+			["label", "items"]
+		]);
+	});
+
+	test("preserves enumerability for writable getter boxes from box.with", () => {
+		let raw = $state(2);
+		const writable = box.with(
+			() => raw,
+			(v) => (raw = v)
+		);
+		const readonly = box.with(() => raw * 3);
+		const flat = box.flatten({ writable, readonly });
+
+		expect({ ...flat }).toEqual({ writable: 2, readonly: 6 });
+
+		flat.writable = 4;
+		expect({ ...flat }).toEqual({ writable: 4, readonly: 12 });
+	});
 });
 
 describe("box.readonly", () => {
