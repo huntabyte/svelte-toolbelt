@@ -183,6 +183,7 @@ function boxFlatten<R extends Record<string, unknown>>(boxes: R): BoxFlatten<R> 
 
 		if (isWritableBox(b)) {
 			Object.defineProperty(acc, key, {
+				enumerable: true,
 				get() {
 					return b.current;
 				},
@@ -193,6 +194,7 @@ function boxFlatten<R extends Record<string, unknown>>(boxes: R): BoxFlatten<R> 
 			});
 		} else {
 			Object.defineProperty(acc, key, {
+				enumerable: true,
 				get() {
 					return b.current;
 				}
